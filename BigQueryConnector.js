@@ -34,6 +34,13 @@ function connectPool(json, cb) {
     });
     if (cb) cb(null, bigqueryClient);
     return bigqueryClient;
+  } else if (json.keyType == "workload_identity") {
+    const bigqueryClient = new BigQuery({
+      projectId: json.projectId,
+    });
+
+    if (cb) cb(null, bigqueryClient);
+    return bigqueryClient;
   }
   // var numConnections = json.connectionLimit || 0;
   // var pool = db.createPool({
@@ -87,6 +94,13 @@ function connect(json, cb) {
       keyFilename: process.env[json.keyValue],
       projectId: json.projectId,
     });
+    if (cb) cb(null, bigqueryClient);
+    return bigqueryClient;
+  } else if (json.keyType == "workload_identity") {
+    const bigqueryClient = new BigQuery({
+      projectId: json.projectId,
+    });
+
     if (cb) cb(null, bigqueryClient);
     return bigqueryClient;
   }
