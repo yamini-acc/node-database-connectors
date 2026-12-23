@@ -24,17 +24,28 @@ function connectPool(json, cb) {
     if (cb) cb(null, bigqueryClient);
     return bigqueryClient;
   } else if (json.keyType == "env_variable") {
-    if (!process.env[json.keyValue]) {
-      console.log("No Env variable found with value " + json.keyValue);
-      throw new Error("No Env variable found with value " + json.keyValue);
-    }
-    const bigqueryClient = new BigQuery({
-      keyFilename: process.env[json.keyValue],
-      projectId: json.projectId,
-    });
-    if (cb) cb(null, bigqueryClient);
-    return bigqueryClient;
-  } else if (json.keyType == "workload_identity") {
+  const envValue = process.env[json.keyValue];
+
+  if (!envValue) {
+    throw new Error("Required credential environment variable is missing");
+  }
+
+  const options = {
+    projectId: json.projectId,
+  };
+
+  if (envValue.trim().startsWith("{")) {
+    options.credentials = JSON.parse(envValue);
+  } else {
+    options.keyFilename = envValue;
+  }
+
+  const bigqueryClient = new BigQuery(options);
+
+  if (cb) cb(null, bigqueryClient);
+  return bigqueryClient;
+
+} else if (json.keyType == "workload_identity") {
     const bigqueryClient = new BigQuery({
       projectId: json.projectId,
     });
@@ -86,17 +97,29 @@ function connect(json, cb) {
     if (cb) cb(null, bigqueryClient);
     return bigqueryClient;
   } else if (json.keyType == "env_variable") {
-    if (!process.env[json.keyValue]) {
-      console.log("No Env variable found with value " + json.keyValue);
-      throw new Error("No Env variable found with value " + json.keyValue);
-    }
-    const bigqueryClient = new BigQuery({
-      keyFilename: process.env[json.keyValue],
-      projectId: json.projectId,
-    });
-    if (cb) cb(null, bigqueryClient);
-    return bigqueryClient;
-  } else if (json.keyType == "workload_identity") {
+  const envValue = process.env[json.keyValue];
+
+  if (!envValue) {
+    throw new Error("Required credential environment variable is missing");
+  }
+
+  const options = {
+    projectId: json.projectId,
+  };
+
+  if (envValue.trim().startsWith("{")) {
+    options.credentials = JSON.parse(envValue);
+  } else {
+    options.keyFilename = envValue;
+  }
+
+  const bigqueryClient = new BigQuery(options);
+
+  if (cb) cb(null, bigqueryClient);
+  return bigqueryClient;
+
+} else if (json.keyType == "workload_identity") {
+
     const bigqueryClient = new BigQuery({
       projectId: json.projectId,
     });
